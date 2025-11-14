@@ -1,7 +1,12 @@
+import os
+import pathlib
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
 
@@ -40,11 +45,29 @@ class UserManager(BaseUserManager):
         return self._create_user(email, password, **extra_fields)
 
 
+def profile_image_path(user: "User", filename: str) -> pathlib.Path:
+    _, ext = os.path.splitext(filename)
+    filename = f"{slugify(user.username)}-{uuid.uuid4()}{ext}"
+    return pathlib.Path("upload/users") / pathlib.Path(filename)
+
+
 class User(AbstractUser):
     username = models.CharField(
         _("username"), max_length=50, unique=True, null=False, blank=False,
     )
     email = models.EmailField(_("email address"), unique=True)
+    bio = models.TextField(
+        _("bio"),
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+    profile_image = models.ImageField(
+        _("profile image"),
+        upload_to=profile_image_path,
+        blank=True,
+        null=True,
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
