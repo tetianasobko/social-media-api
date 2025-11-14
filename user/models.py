@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
@@ -49,3 +50,24 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["username"]
 
     objects = UserManager()
+
+
+class Connection(models.Model):
+    follower = models.ForeignKey(
+        get_user_model(),
+        on_delete=models.CASCADE,
+        related_name="followings",
+    )
+
+    followee = models.ForeignKey(
+        get_user_model(),
+        on_delete=models.CASCADE,
+        related_name="followers",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("follower", "followee")
+
+    def __str__(self):
+        return f"{self.follower.username} follows {self.followee.username}"
