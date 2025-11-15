@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, mixins, viewsets, status
+from rest_framework import generics, mixins, viewsets, status, filters
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -11,7 +11,7 @@ from user.serializers import (
     UserSerializer,
     UserDetailSerializer,
     FollowerListSerializer,
-    FolloweeListSerializer,
+    FolloweeListSerializer, UserListSerializer,
 )
 
 
@@ -118,3 +118,11 @@ class UserDetailView(
         serializer = FolloweeListSerializer(followings, many=True)
 
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class UserListView(generics.ListAPIView):
+    serializer_class = UserListSerializer
+    queryset = get_user_model().objects.all()
+    permission_classes = (IsAuthenticated,)
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["username", "first_name", "last_name"]
