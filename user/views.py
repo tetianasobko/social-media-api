@@ -10,6 +10,8 @@ from user.models import Connection
 from user.serializers import (
     UserSerializer,
     UserDetailSerializer,
+    FollowerListSerializer,
+    FolloweeListSerializer,
 )
 
 
@@ -88,3 +90,31 @@ class UserDetailView(
             {"detail": f"Successfully unfollowed {followee.username}."},
             status=status.HTTP_200_OK,
         )
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="followers",
+    )
+    def get_followers(self, request, pk=None):
+        user = get_object_or_404(get_user_model(), pk=pk)
+
+        followers = user.followers.all()
+
+        serializer = FollowerListSerializer(followers, many=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="followings",
+    )
+    def get_followings(self, request, pk=None):
+        user = get_object_or_404(get_user_model(), pk=pk)
+
+        followings = user.followings.all()
+
+        serializer = FolloweeListSerializer(followings, many=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)

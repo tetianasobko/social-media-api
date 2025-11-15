@@ -2,6 +2,8 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from django.utils.translation import gettext as _
 
+from user.models import Connection
+
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -52,4 +54,24 @@ class UserDetailSerializer(UserSerializer):
     class Meta(UserSerializer.Meta):
         fields = (
             "id", "username", "first_name", "last_name", "bio", "profile_image"
+        )
+
+
+class FollowerListSerializer(serializers.ModelSerializer):
+    follower = UserListSerializer(read_only=True)
+
+    class Meta:
+        model = Connection
+        fields = (
+            "follower",
+        )
+
+
+class FolloweeListSerializer(serializers.ModelSerializer):
+    followee = UserListSerializer(read_only=True)
+
+    class Meta:
+        model = Connection
+        fields = (
+            "followee",
         )
