@@ -7,6 +7,8 @@ from user.models import Connection
 
 
 class UserSerializer(serializers.ModelSerializer):
+    posts = PostListSerializer(many=True, read_only=True)
+
     class Meta:
         model = get_user_model()
         fields = (
@@ -18,7 +20,8 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "bio",
-            "profile_image"
+            "profile_image",
+            "posts"
         )
         read_only_fields = ("is_staff",)
         extra_kwargs = {
