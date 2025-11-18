@@ -1,6 +1,6 @@
-from rest_framework import viewsets, mixins, status
+from rest_framework import viewsets, mixins, status, generics, filters
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 
 from posts.models import Post
@@ -39,3 +39,21 @@ class PostViewSet(
 
         serializer = PostListSerializer(posts, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class PostListView(generics.ListAPIView):
+    serializer_class = PostListSerializer
+    queryset = Post.objects.all()
+    permission_classes = [AllowAny]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ["content", "author__username"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        search_term = self.request.query_params.get("search", None)
+
+        if search_term and search_term.startswith("#"):
+            hashtag = search_term[1:]
+            return queryset.filter(content__regex=r"#{}\b".format(hashtag))
+
+        return queryset
