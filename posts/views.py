@@ -1,18 +1,19 @@
 from rest_framework import viewsets, mixins
 
 from posts.models import Post
-from posts.serializers import PostSerializer, PostListSerializer
+from posts.permissions import IsOwnerOrAdmin
+from posts.serializers import PostSerializer
 
 
 class PostViewSet(
-    viewsets.GenericViewSet, mixins.CreateModelMixin, mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
 ):
+    serializer_class = PostSerializer
     queryset = Post.objects.all()
-
-    def get_serializer_class(self):
-        if self.action == "list":
-            return PostListSerializer
-        return PostSerializer
+    permission_classes = [IsOwnerOrAdmin]
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)

@@ -48,6 +48,8 @@ class PostSerializer(serializers.ModelSerializer):
 
 
 class PostListSerializer(PostSerializer):
+    author = serializers.SerializerMethodField()
+
     class Meta(PostSerializer.Meta):
         fields = (
             "id",
@@ -58,3 +60,8 @@ class PostListSerializer(PostSerializer):
             "created_at",
         )
         read_only_fields = ("id", "author", "created_at")
+
+    def get_author(self, obj):
+        from user.serializers import UserListSerializer
+
+        return UserListSerializer(obj.author).data
