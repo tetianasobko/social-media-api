@@ -27,13 +27,12 @@ class ManageUserView(generics.RetrieveUpdateAPIView):
         return self.request.user
 
 
-class UserDetailView(
+class UserDetailViewSet(
     mixins.RetrieveModelMixin,
     viewsets.GenericViewSet,
 ):
     serializer_class = UserDetailSerializer
     queryset = get_user_model().objects.all()
-    permission_classes = (IsAuthenticated,)
 
     @action(
         detail=True,
@@ -123,6 +122,5 @@ class UserDetailView(
 class UserListView(generics.ListAPIView):
     serializer_class = UserListSerializer
     queryset = get_user_model().objects.all()
-    permission_classes = (IsAuthenticated,)
     filter_backends = [filters.SearchFilter]
     search_fields = ["username", "first_name", "last_name"]

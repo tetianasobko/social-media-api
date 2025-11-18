@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from django.utils.translation import gettext as _
 
+from posts.serializers import PostListSerializer
 from user.models import Connection
 
 
@@ -51,9 +52,16 @@ class UserListSerializer(serializers.ModelSerializer):
 
 
 class UserDetailSerializer(UserSerializer):
+    posts = PostListSerializer(many=True, read_only=True)
     class Meta(UserSerializer.Meta):
         fields = (
-            "id", "username", "first_name", "last_name", "bio", "profile_image"
+            "id",
+            "username",
+            "first_name",
+            "last_name",
+            "bio",
+            "profile_image",
+            "posts"
         )
 
 

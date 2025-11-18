@@ -6,12 +6,14 @@ from rest_framework_simplejwt.views import (
 )
 
 from user.views import (
-    CreateUserView, ManageUserView, UserDetailView,
+    CreateUserView,
+    ManageUserView,
     UserListView,
+    UserDetailViewSet,
 )
 
 router = DefaultRouter()
-router.register("", UserDetailView, basename="user-detail")
+router.register("", UserDetailViewSet, basename="user-detail")
 
 urlpatterns = [
     path("register/", CreateUserView.as_view(), name="create"),
