@@ -40,6 +40,31 @@ class PostViewSet(
         serializer = PostListSerializer(posts, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @action(
+        detail=True,
+        methods=["post"],
+        permission_classes=[IsAuthenticated],
+        url_path="like_toggle",
+    )
+    def like_toggle(self, request, pk=None):
+        post = self.get_object()
+        user = request.user
+
+        like_instance = post.likes.filter(user=user).first()
+
+        if like_instance:
+            like_instance.delete()
+            return Response(
+                {"detail": "Post unliked."},
+                status=status.HTTP_200_OK,
+            )
+        else:
+            post.likes.create(user=user)
+            return Response(
+                {"detail": "Post liked."},
+                status=status.HTTP_201_CREATED,
+            )
+
 
 class PostListView(generics.ListAPIView):
     serializer_class = PostListSerializer
