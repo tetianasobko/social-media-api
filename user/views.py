@@ -38,55 +38,32 @@ class UserDetailViewSet(
         detail=True,
         methods=["post"],
         permission_classes=[IsAuthenticated],
-        url_path="follow",
+        url_path="follow_toggle",
     )
-    def follow(self, request, pk=None):
-        followee = get_object_or_404(get_user_model(), pk=pk)
+    def follow_toggle(self, request, pk=None):
+        user_to_follow = get_object_or_404(get_user_model(), pk=pk)
+        current_user = request.user
 
-        follower = request.user
-
-        if follower == followee:
+        if user_to_follow == current_user:
             return Response(
                 {"detail": "You cannot follow yourself."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        with transaction.atomic():
-            Connection.objects.create(follower=follower, followee=followee)
+        connection, created = Connection.objects.get_or_create(
+            follower=current_user,
+            followee=user_to_follow,
+        )
 
+        if not created:
+            connection.delete()
             return Response(
-                {"detail": f"Successfully followed {followee.username}."},
-                status=status.HTTP_201_CREATED,
+                {"detail": "Unfollowed successfully."},
+                status=status.HTTP_200_OK,
             )
-
-    @action(
-        detail=True,
-        methods=["delete"],
-        permission_classes=[IsAuthenticated],
-        url_path="unfollow",
-    )
-    def unfollow(self, request, pk=None):
-        followee = get_object_or_404(get_user_model(), pk=pk)
-
-        follower = request.user
-
-        try:
-            connection = Connection.objects.get(
-                follower=follower,
-                followee=followee,
-            )
-        except Connection.DoesNotExist:
-            return Response(
-                {
-                    "detail": f"You are not currently following {followee.username}."
-                },
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
-        connection.delete()
 
         return Response(
-            {"detail": f"Successfully unfollowed {followee.username}."},
+            {"detail": "Followed successfully."},
             status=status.HTTP_200_OK,
         )
 
