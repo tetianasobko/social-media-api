@@ -78,6 +78,7 @@ class PostLike(models.Model):
         on_delete=models.CASCADE,
         related_name="likes",
     )
+    created_at = models.DateTimeField(auto_now_add=True)
 
 
 class PostComment(models.Model):
@@ -86,8 +87,14 @@ class PostComment(models.Model):
         on_delete=models.CASCADE,
         related_name="comments",
     )
-    user = models.ForeignKey(
+    author = models.ForeignKey(
         "user.User",
         on_delete=models.CASCADE,
         related_name="comments",
     )
+    content = models.TextField(
+        max_length=500,
+        null=False,
+        blank=False,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
