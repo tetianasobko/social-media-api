@@ -5,7 +5,10 @@ from rest_framework.response import Response
 
 from posts.models import Post
 from posts.permissions import IsOwnerOrAdmin
-from posts.serializers import PostSerializer, PostListSerializer
+from posts.serializers import (
+    PostSerializer,
+    PostListSerializer,
+)
 
 
 class PostViewSet(
@@ -16,7 +19,13 @@ class PostViewSet(
 ):
     serializer_class = PostSerializer
     queryset = Post.objects.all()
-    permission_classes = [IsOwnerOrAdmin]
+    permission_classes = [IsAuthenticated]
+
+    def get_permissions(self):
+        if self.action in ["destroy", "update", "partial_update"]:
+            return [IsAuthenticated(), IsOwnerOrAdmin()]
+
+        return [IsAuthenticated()]
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
@@ -24,7 +33,6 @@ class PostViewSet(
     @action(
         detail=False,
         methods=["get"],
-        permission_classes=[IsAuthenticated],
         url_path="feed",
     )
     def feed(self, request):
@@ -43,7 +51,6 @@ class PostViewSet(
     @action(
         detail=True,
         methods=["post"],
-        permission_classes=[IsAuthenticated],
         url_path="like_toggle",
     )
     def like_toggle(self, request, pk=None):
@@ -64,6 +71,20 @@ class PostViewSet(
                 {"detail": "Post liked."},
                 status=status.HTTP_201_CREATED,
             )
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="liked_posts",
+    )
+    def liked_posts(self, request):
+        user = request.user
+        liked_posts = Post.objects.filter(likes__user=user).order_by(
+            "-likes__created_at",
+        )
+
+        serializer = PostListSerializer(liked_posts, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class PostListView(generics.ListAPIView):
