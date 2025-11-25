@@ -1,13 +1,16 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, mixins, status, generics, filters
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 
-from posts.models import Post
+from posts.models import Post, PostComment
 from posts.permissions import IsOwnerOrAdmin
 from posts.serializers import (
     PostSerializer,
     PostListSerializer,
+    PostCommentSerializer,
+    PostCommentListSerializer,
 )
 
 
@@ -103,3 +106,30 @@ class PostListView(generics.ListAPIView):
             return queryset.filter(content__regex=r"#{}\b".format(hashtag))
 
         return queryset
+
+
+class PostCommentViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = PostComment.objects.all()
+    permission_classes = [IsOwnerOrAdmin]
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return PostCommentListSerializer
+        return PostCommentSerializer
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        post_pk = self.kwargs.get("post_pk")
+        if post_pk:
+            queryset = queryset.filter(post__pk=post_pk)
+        return queryset
+
+    def perform_create(self, serializer):
+        post = get_object_or_404(Post, pk=self.kwargs["post_pk"])
+        serializer.save(post=post, author=self.request.user)
