@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from posts.models import Post, PostImage, PostVideo
+from posts.models import Post, PostImage, PostVideo, PostComment
 
 
 class PostImageSerializer(serializers.ModelSerializer):
@@ -57,6 +57,31 @@ class PostListSerializer(PostSerializer):
             "content",
             "images",
             "videos",
+            "created_at",
+        )
+        read_only_fields = ("id", "author", "created_at")
+
+    def get_author(self, obj):
+        from user.serializers import UserListSerializer
+
+        return UserListSerializer(obj.author).data
+
+class PostCommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PostComment
+        fields = (
+            "id",
+            "content",
+        )
+
+class PostCommentListSerializer(PostCommentSerializer):
+    author = serializers.SerializerMethodField()
+
+    class Meta(PostCommentSerializer.Meta):
+        fields = (
+            "id",
+            "author",
+            "content",
             "created_at",
         )
         read_only_fields = ("id", "author", "created_at")
