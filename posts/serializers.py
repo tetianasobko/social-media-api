@@ -66,6 +66,19 @@ class PostListSerializer(PostSerializer):
 
         return UserListSerializer(obj.author).data
 
+
+class ScheduledPostSerializer(serializers.Serializer):
+    content = serializers.CharField()
+    schedule_time = serializers.DateTimeField()
+
+    images = serializers.ListField(
+        child=serializers.ImageField(), required=False,
+    )
+    videos = serializers.ListField(
+        child=serializers.FileField(), required=False,
+    )
+
+
 class PostCommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = PostComment
@@ -73,6 +86,7 @@ class PostCommentSerializer(serializers.ModelSerializer):
             "id",
             "content",
         )
+
 
 class PostCommentListSerializer(PostCommentSerializer):
     author = serializers.SerializerMethodField()
