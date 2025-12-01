@@ -1,8 +1,10 @@
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import viewsets, mixins, status, generics, filters
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from posts.models import Post, PostComment
 from posts.permissions import IsOwnerOrAdmin
@@ -10,8 +12,11 @@ from posts.serializers import (
     PostSerializer,
     PostListSerializer,
     PostCommentSerializer,
-    PostCommentListSerializer,
+    PostCommentListSerializer, ScheduledPostSerializer,
 )
+from posts.utils import save_temp_file
+
+from .tasks import create_post_at_schedule
 
 
 class PostViewSet(
@@ -106,6 +111,52 @@ class PostListView(generics.ListAPIView):
             return queryset.filter(content__regex=r"#{}\b".format(hashtag))
 
         return queryset
+
+
+class SchedulePostView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        serializer = ScheduledPostSerializer(data=request.data)
+
+        if serializer.is_valid():
+            data = serializer.validated_data
+            schedule_time = data.get("schedule_time")
+
+            if schedule_time <= timezone.now():
+                return Response(
+                    {"error": "Schedule time must be in the future"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            images = data.get("images", [])
+            videos = data.get("videos", [])
+
+            image_paths = [
+                save_temp_file(img, "staging/images") for img in images
+            ]
+            video_paths = [
+                save_temp_file(vid, "staging/videos") for vid in videos
+            ]
+
+            create_post_at_schedule.apply_async(
+                kwargs={
+                    "content": data["content"],
+                    "author_id": request.user.id,
+                    "image_paths": image_paths,
+                    "video_paths": video_paths
+                },
+                eta=schedule_time,
+            )
+
+            return Response(
+                {
+                    "message": "Post scheduled successfully.",
+                    "scheduled_for": schedule_time
+                }, status=status.HTTP_202_ACCEPTED,
+            )
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class PostCommentViewSet(
