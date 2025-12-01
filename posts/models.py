@@ -18,7 +18,7 @@ class Post(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Post by {self.user.username} at {self.created_at}"
+        return f"Post by {self.author.username} at {self.created_at}"
 
 
 def post_image_path(post_image: "PostImage", filename: str) -> pathlib.Path:
@@ -49,7 +49,7 @@ class PostImage(models.Model):
 def post_video_path(post_video: "PostVideo", filename: str) -> pathlib.Path:
     _, ext = os.path.splitext(filename)
     filename = f"{slugify(post_video.post.author.username)}-{uuid.uuid4()}{ext}"
-    return pathlib.Path("upload/post_images") / pathlib.Path(filename)
+    return pathlib.Path("upload/post_videos") / pathlib.Path(filename)
 
 
 class PostVideo(models.Model):
