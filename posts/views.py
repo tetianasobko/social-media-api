@@ -51,7 +51,7 @@ class PostViewSet(
 
         posts = Post.objects.filter(author_id__in=followee_ids).order_by(
             "-created_at",
-        )
+        ).select_related("author").prefetch_related("images", "videos")
 
         serializer = PostListSerializer(posts, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -89,7 +89,7 @@ class PostViewSet(
         user = request.user
         liked_posts = Post.objects.filter(likes__user=user).order_by(
             "-likes__created_at",
-        )
+        ).select_related("author").prefetch_related("images", "videos")
 
         serializer = PostListSerializer(liked_posts, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -110,7 +110,9 @@ class PostListView(generics.ListAPIView):
             hashtag = search_term[1:]
             return queryset.filter(content__regex=r"#{}\b".format(hashtag))
 
-        return queryset
+        return queryset.select_related("author").prefetch_related(
+            "images", "videos",
+        )
 
 
 class SchedulePostView(APIView):
@@ -179,7 +181,7 @@ class PostCommentViewSet(
         post_pk = self.kwargs.get("post_pk")
         if post_pk:
             queryset = queryset.filter(post__pk=post_pk)
-        return queryset
+        return queryset.select_related("author")
 
     def perform_create(self, serializer):
         post = get_object_or_404(Post, pk=self.kwargs["post_pk"])
