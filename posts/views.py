@@ -20,6 +20,7 @@ from .tasks import create_post_at_schedule
 
 
 class PostViewSet(
+    mixins.ListModelMixin,
     mixins.CreateModelMixin,
     mixins.DestroyModelMixin,
     mixins.UpdateModelMixin,
@@ -29,6 +30,20 @@ class PostViewSet(
     queryset = Post.objects.all()
     permission_classes = [IsAuthenticated]
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+
+        if self.action == "list":
+            user = self.request.user
+            followee_ids = user.followings.values_list(
+                "followee_id", flat=True,
+            )
+            queryset = queryset.filter(author_id__in=followee_ids).order_by(
+                "-created_at",
+            ).select_related("author").prefetch_related("images", "videos")
+
+        return queryset
+
     def get_permissions(self):
         if self.action in ["destroy", "update", "partial_update"]:
             return [IsAuthenticated(), IsOwnerOrAdmin()]
@@ -37,24 +52,6 @@ class PostViewSet(
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
-
-    @action(
-        detail=False,
-        methods=["get"],
-        url_path="feed",
-    )
-    def feed(self, request):
-        user = request.user
-        followee_ids = user.followings.values_list(
-            "followee_id", flat=True,
-        )
-
-        posts = Post.objects.filter(author_id__in=followee_ids).order_by(
-            "-created_at",
-        ).select_related("author").prefetch_related("images", "videos")
-
-        serializer = PostListSerializer(posts, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(
         detail=True,
