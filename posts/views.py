@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import viewsets, mixins, status, generics, filters
@@ -30,6 +31,11 @@ class PostViewSet(
     queryset = Post.objects.all()
     permission_classes = [IsAuthenticated]
 
+    def get_serializer_class(self):
+        if self.action == "list":
+            return PostListSerializer
+        return PostSerializer
+
     def get_queryset(self):
         queryset = super().get_queryset()
 
@@ -40,7 +46,11 @@ class PostViewSet(
             )
             queryset = queryset.filter(author_id__in=followee_ids).order_by(
                 "-created_at",
-            ).select_related("author").prefetch_related("images", "videos")
+            ).select_related("author").prefetch_related(
+                "images", "videos",
+            ).annotate(
+                likes_count=Count("likes"), comments_count=Count("comments"),
+            )
 
         return queryset
 
@@ -86,7 +96,11 @@ class PostViewSet(
         user = request.user
         liked_posts = Post.objects.filter(likes__user=user).order_by(
             "-likes__created_at",
-        ).select_related("author").prefetch_related("images", "videos")
+        ).select_related("author").prefetch_related(
+            "images", "videos",
+        ).annotate(
+            likes_count=Count("likes"), comments_count=Count("comments"),
+        )
 
         serializer = PostListSerializer(liked_posts, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

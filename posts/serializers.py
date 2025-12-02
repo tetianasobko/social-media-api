@@ -49,6 +49,8 @@ class PostSerializer(serializers.ModelSerializer):
 
 class PostListSerializer(PostSerializer):
     author = serializers.SerializerMethodField()
+    likes_count = serializers.IntegerField(read_only=True)
+    comments_count = serializers.IntegerField(read_only=True)
 
     class Meta(PostSerializer.Meta):
         fields = (
@@ -58,6 +60,8 @@ class PostListSerializer(PostSerializer):
             "images",
             "videos",
             "created_at",
+            "likes_count",
+            "comments_count",
         )
         read_only_fields = ("id", "author", "created_at")
 
