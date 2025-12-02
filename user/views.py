@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, mixins, viewsets, status, filters
 from rest_framework.decorators import action
@@ -24,7 +23,10 @@ class ManageUserView(generics.RetrieveUpdateAPIView):
     permission_classes = (IsAuthenticated,)
 
     def get_object(self):
-        return self.request.user
+        user_id = self.request.user.id
+        return get_user_model().objects.prefetch_related(
+            "posts__author", "posts__images", "posts__videos",
+        ).get(id=user_id)
 
 
 class UserDetailViewSet(
@@ -32,7 +34,11 @@ class UserDetailViewSet(
     viewsets.GenericViewSet,
 ):
     serializer_class = UserDetailSerializer
-    queryset = get_user_model().objects.all()
+
+    def get_queryset(self):
+        return get_user_model().objects.prefetch_related(
+            "posts__author", "posts__images", "posts__videos",
+        )
 
     @action(
         detail=True,
@@ -75,7 +81,7 @@ class UserDetailViewSet(
     def get_followers(self, request, pk=None):
         user = get_object_or_404(get_user_model(), pk=pk)
 
-        followers = user.followers.all()
+        followers = user.followers.select_related("follower").all()
 
         serializer = FollowerListSerializer(followers, many=True)
 
@@ -89,7 +95,7 @@ class UserDetailViewSet(
     def get_followings(self, request, pk=None):
         user = get_object_or_404(get_user_model(), pk=pk)
 
-        followings = user.followings.all()
+        followings = user.followings.select_related("followings").all()
 
         serializer = FolloweeListSerializer(followings, many=True)
 
