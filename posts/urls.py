@@ -3,8 +3,11 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_nested import routers
 
 from posts.views import (
-    PostViewSet, PostListView, PostCommentViewSet,
+    PostViewSet,
+    PostListView,
+    PostCommentViewSet,
     SchedulePostView,
+    LikedPostsView,
 )
 
 router = DefaultRouter()
@@ -15,6 +18,7 @@ posts_router.register("comments", PostCommentViewSet, basename="post-comments")
 
 urlpatterns = [
     path("search/", PostListView.as_view(), name="post_search"),
+    path("liked_posts/", LikedPostsView.as_view(), name="liked_posts"),
     path("schedule_post/", SchedulePostView.as_view(), name="schedule_post"),
     path("", include(router.urls)),
     path("", include(posts_router.urls)),

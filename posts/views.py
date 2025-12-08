@@ -87,23 +87,20 @@ class PostViewSet(
                 status=status.HTTP_201_CREATED,
             )
 
-    @action(
-        detail=False,
-        methods=["get"],
-        url_path="liked_posts",
-    )
-    def liked_posts(self, request):
-        user = request.user
-        liked_posts = Post.objects.filter(likes__user=user).order_by(
+
+class LikedPostsView(generics.ListAPIView):
+    serializer_class = PostListSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        return Post.objects.filter(likes__user=user).order_by(
             "-likes__created_at",
         ).select_related("author").prefetch_related(
             "images", "videos",
         ).annotate(
             likes_count=Count("likes"), comments_count=Count("comments"),
         )
-
-        serializer = PostListSerializer(liked_posts, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class PostListView(generics.ListAPIView):
