@@ -80,11 +80,8 @@ class UserDetailViewSet(
     )
     def get_followers(self, request, pk=None):
         user = get_object_or_404(get_user_model(), pk=pk)
-
         followers = user.followers.select_related("follower").all()
-
         serializer = FollowerListSerializer(followers, many=True)
-
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(
@@ -94,11 +91,8 @@ class UserDetailViewSet(
     )
     def get_followings(self, request, pk=None):
         user = get_object_or_404(get_user_model(), pk=pk)
-
-        followings = user.followings.select_related("followings").all()
-
+        followings = user.followings.select_related("followee").all()
         serializer = FolloweeListSerializer(followings, many=True)
-
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
