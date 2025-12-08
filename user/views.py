@@ -10,7 +10,8 @@ from user.serializers import (
     UserSerializer,
     UserDetailSerializer,
     FollowerListSerializer,
-    FolloweeListSerializer, UserListSerializer,
+    FolloweeListSerializer,
+    UserListSerializer,
 )
 
 

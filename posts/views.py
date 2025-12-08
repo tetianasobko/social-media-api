@@ -13,7 +13,8 @@ from posts.serializers import (
     PostSerializer,
     PostListSerializer,
     PostCommentSerializer,
-    PostCommentListSerializer, ScheduledPostSerializer,
+    PostCommentListSerializer,
+    ScheduledPostSerializer,
 )
 from posts.utils import save_temp_file
 
