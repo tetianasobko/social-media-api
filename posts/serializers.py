@@ -9,11 +9,23 @@ class PostImageSerializer(serializers.ModelSerializer):
         model = PostImage
         fields = ("image",)
 
+    def validate(self, attrs):
+        PostImage.validate_image_size(
+            attrs["image"], serializers.ValidationError
+        )
+        return attrs
+
 
 class PostVideoSerializer(serializers.ModelSerializer):
     class Meta:
         model = PostVideo
         fields = ("video",)
+
+    def validate(self, attrs):
+        PostVideo.validate_video_size(
+            attrs["video"], serializers.ValidationError
+        )
+        return attrs
 
 
 class PostSerializer(serializers.ModelSerializer):
@@ -32,10 +44,21 @@ class PostSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ("id", "created_at", "updated_at")
 
+    def validate(self, attrs):
+        images_count = len(attrs.get("images", []))
+        videos_count = len(attrs.get("videos", []))
+        Post.validate_content(
+            attrs.get("content", getattr(self.instance, "content", "")),
+            images_count,
+            videos_count,
+            serializers.ValidationError,
+        )
+        return attrs
+
     def create(self, validated_data):
         with transaction.atomic():
-            images_data = validated_data.pop("images", None)
-            videos_data = validated_data.pop("videos", None)
+            images_data = validated_data.pop("images", [])
+            videos_data = validated_data.pop("videos", [])
             post = Post.objects.create(**validated_data)
 
             for image_data in images_data:
@@ -49,6 +72,8 @@ class PostSerializer(serializers.ModelSerializer):
 
 class PostListSerializer(PostSerializer):
     author = serializers.SerializerMethodField()
+    images = PostImageSerializer(many=True, read_only=True)
+    videos = PostVideoSerializer(many=True, read_only=True)
     likes_count = serializers.IntegerField(read_only=True)
     comments_count = serializers.IntegerField(read_only=True)
 
