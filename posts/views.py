@@ -195,7 +195,7 @@ class PostCommentViewSet(
     viewsets.GenericViewSet,
 ):
     queryset = PostComment.objects.all()
-    permission_classes = [IsOwnerOrAdmin]
+    permission_classes = [IsAuthenticated, IsOwnerOrAdmin]
 
     def get_serializer_class(self):
         if self.action == "list":
