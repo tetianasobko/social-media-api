@@ -1,6 +1,7 @@
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework import viewsets, mixins, status, generics, filters
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -64,6 +65,14 @@ class PostViewSet(
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
 
+    @extend_schema(
+        request=None,
+        responses={
+            200: OpenApiResponse(description="Post unliked."),
+            201: OpenApiResponse(description="Post liked."),
+        },
+        summary="Toggle like on a post",
+    )
     @action(
         detail=True,
         methods=["post"],
@@ -127,6 +136,14 @@ class PostListView(generics.ListAPIView):
 class SchedulePostView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(
+        request=ScheduledPostSerializer,
+        responses={
+            202: OpenApiResponse(description="Post scheduled successfully."),
+            400: OpenApiResponse(description="Validation error or schedule time in the past."),
+        },
+        summary="Schedule a post for future publication",
+    )
     def post(self, request, *args, **kwargs):
         serializer = ScheduledPostSerializer(data=request.data)
 

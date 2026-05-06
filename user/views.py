@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, OpenApiResponse
 from rest_framework import generics, mixins, viewsets, status, filters
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -41,6 +42,14 @@ class UserDetailViewSet(
             "posts__author", "posts__images", "posts__videos",
         )
 
+    @extend_schema(
+        request=None,
+        responses={
+            200: OpenApiResponse(description="Follow toggled successfully."),
+            400: OpenApiResponse(description="Cannot follow yourself."),
+        },
+        summary="Follow or unfollow a user",
+    )
     @action(
         detail=True,
         methods=["post"],
