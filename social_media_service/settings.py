@@ -117,8 +117,12 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('POSTGRES_DB', 'social_media_db'),
+        'USER': os.environ.get('POSTGRES_USER', 'postgres_user'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'postgres_pass'),
+        'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
     }
 }
 
