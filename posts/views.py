@@ -19,7 +19,7 @@ from posts.serializers import (
 )
 from posts.utils import save_temp_file
 
-from .tasks import create_post_at_schedule
+from posts.tasks import create_post_at_schedule
 
 
 class PostViewSet(
