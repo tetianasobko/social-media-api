@@ -68,7 +68,7 @@ Start the server and open:
 - **Swagger UI**: `http://127.0.0.1:8000/api/schema/swagger-ui/`
 - **ReDoc**: `http://127.0.0.1:8000/api/schema/redoc/`
 
-![Swagger UI](image-1.png)
+![Swagger UI](docs/image-1.png)
 
 ## Endpoints
 
